@@ -122,7 +122,7 @@ jobs:
 
           pathlib.Path("build.gradle").write_text(textwrap.dedent(r'''
               plugins {
-                  id 'com.android.application' version '8.2.2' apply false
+                  id 'com.android.application' version '8.9.1' apply false
                   id 'com.google.gms.google-services' version '4.4.1' apply false
               }
           ''').strip() + "\n")
@@ -131,6 +131,7 @@ jobs:
               org.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8
               android.useAndroidX=true
               android.nonTransitiveRClass=true
+              android.suppressUnsupportedCompileSdk=36
           ''').strip() + "\n")
 
           pathlib.Path("app/build.gradle").write_text(textwrap.dedent(r'''
@@ -141,14 +142,14 @@ jobs:
 
               android {
                   namespace 'com.nexachats.app'
-                  compileSdk 34
+                  compileSdk 36
 
                   defaultConfig {
                       applicationId "com.nexachats.app"
                       minSdk 24
-                      targetSdk 34
-                      versionCode 4
-                      versionName "4.0"
+                      targetSdk 36
+                      versionCode 5
+                      versionName "5.0"
                   }
 
                   signingConfigs {
@@ -723,12 +724,12 @@ jobs:
             echo "generated=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install Gradle 8.5 & Build Signed Release APK & AAB
+      - name: Install Gradle 8.11.1 & Build Signed Release APK & AAB
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
-          curl -sL https://services.gradle.org/distributions/gradle-8.5-bin.zip -o gradle.zip
+          curl -sL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o gradle.zip
           unzip -q gradle.zip
-          ./gradle-8.5/bin/gradle assembleRelease bundleRelease --no-daemon --stacktrace
+          ./gradle-8.11.1/bin/gradle assembleRelease bundleRelease --no-daemon --stacktrace
 
       - name: Upload Signed APK
         uses: actions/upload-artifact@v4
